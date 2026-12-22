@@ -54,8 +54,9 @@ def test_action_mask_forces_a_different_action(tmp_path):
     obs = [1.0, 10.0, 2.0]  # unmasked argmax is action 1
     assert policy.act(None, obs, {"action_mask": [True, False]}) == 0
     assert policy.act(None, obs, {"action_mask": [True, True]}) == 1
-    # No mask in info at all: fall back to the plain argmax.
-    assert policy.act(None, obs, {}) == 1
+    # A declared mask missing from info is an error, not a silent argmax.
+    with pytest.raises(KeyError, match="action_mask"):
+        policy.act(None, obs, {})
 
 
 def test_object_array_is_refused_without_pickle(tmp_path):
