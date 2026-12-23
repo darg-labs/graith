@@ -95,6 +95,9 @@ def cmd_eval(a) -> int:
     if a.write and b.archive:
         print("--write needs a bundle folder, not an archive")
         return 2
+    if a.write and a.limit is not None:
+        print("--write needs the full seed range; drop --limit")
+        return 2
     evs = [b.evaluation(a.id)] if a.id else b.evaluations()
     if not evs:
         print(f"{b.label} declares no evaluation")
@@ -116,9 +119,6 @@ def cmd_eval(a) -> int:
             ok = False
             continue
         if a.write:
-            if a.limit:
-                print("--write needs the full seed range; drop --limit")
-                return 2
             lock(b.root)
             b = open_bundle(b.root)
             rec = make_receipt(b, ev, rows, ev["command"])

@@ -140,6 +140,8 @@ Each `[[evaluation]]` declares one measurement and names its receipt:
 **Sealed seeds.** `split = "sealed"` means the seeds were fixed before any
 result and must never be used to develop, train or select the policy. graith
 runs them only through `graith eval`; `graith run` warns when given one.
+`graith eval --write` requires the full seed range and refuses `--limit`
+before running an episode.
 
 #### Metric sources
 

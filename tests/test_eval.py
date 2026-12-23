@@ -61,6 +61,21 @@ def test_eval_limit_and_unknown_id(bundle_dir, capsys):
     assert main(["eval", str(bundle_dir), "--id", "nope"]) == 2
 
 
+@pytest.mark.parametrize("limit", ["3", "0"])
+def test_eval_write_limit_refused_before_execution(tmp_path, monkeypatch, capsys, limit):
+    from bundle_factory import make_bundle
+
+    root = make_bundle(tmp_path / "partial", write_receipt=False)
+
+    def unexpected_evaluation(*args, **kwargs):
+        pytest.fail("run_evaluation must not be called for --write with --limit")
+
+    monkeypatch.setattr("graith.evaluate.run_evaluation", unexpected_evaluation)
+    assert main(["eval", str(root), "--write", "--limit", limit]) == 2
+    assert "--write needs the full seed range; drop --limit" in capsys.readouterr().out
+    assert not (root / "receipts" / "line.json").exists()
+
+
 def test_tolerance_on_noisy_env(tmp_path):
     from bundle_factory import make_bundle
 

@@ -8,6 +8,10 @@ Every number quoted here is listed in [`CLAIMS.md`](CLAIMS.md) with its receipt.
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject `graith eval --write --limit` before running any evaluation episode.
+
 ## [0.1.0] - 2026-12-22
 
 The initial public release: the `graith/0.1` bundle format, the `graith` CLI
