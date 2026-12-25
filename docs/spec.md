@@ -180,7 +180,7 @@ A receipt is JSON (schema: `receipt-0.1.schema.json`):
 | `imported_from` | for imported receipts: `repo`, `commit`, `file`, `rows`, `note` |
 | `metrics` | per metric: `mean`, `ci95` (Student-t 95% half-width over episodes), `n`, `min`, `max` |
 | `episodes` | one object per seed: `seed` and every metric |
-| `environment` | `graith`, `python`, `platform`, `cpu`, `packages` |
+| `environment` | `graith`, `python`, `platform`, `cpu` (model or machine architecture), `packages`, optional `blas` (an object with `blas` and/or `lapack` library names and versions when reported by NumPy) |
 | `command`, `date` | how and when |
 | `payload_sha256` | the hashes of the policy files, prompt and rule files the run used |
 
