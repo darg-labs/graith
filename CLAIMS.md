@@ -7,6 +7,8 @@ receipt it comes from and the command that regenerates it.
 x86-64 machine (Intel Core i9-12950HX, 24 logical CPUs), CPU only, Python
 3.12.14, numpy 2.5.5, gymnasium 1.4.0, graith 0.1.0 at commit `0f98fa1`.
 Each receipt records its own package versions under `environment`.
+New runs also record the CPU model when available and the BLAS or LAPACK
+libraries reported by NumPy. The original receipts retain their recorded architecture.
 
 **Seeds.** graith does not choose seeds. Each evaluation uses the sealed range
 that the provider repository fixed before its own results were produced

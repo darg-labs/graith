@@ -8,6 +8,11 @@ Every number quoted here is listed in [`CLAIMS.md`](CLAIMS.md) with its receipt.
 
 ## [Unreleased]
 
+### Added
+
+- New evaluation receipts record the CPU model (or architecture if the model
+  is unavailable) and BLAS/LAPACK library details when NumPy exposes them.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

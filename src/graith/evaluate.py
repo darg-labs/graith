@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import multiprocessing
 import platform
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
@@ -169,6 +170,46 @@ def run_evaluation_with_report(bundle: Bundle, ev: dict[str, Any], seeds: list[i
     return sorted(rows, key=lambda r: r["seed"]), report
 
 
+def _cpu_model() -> str:
+    system = platform.system()
+    try:
+        if system == "Linux":
+            with Path("/proc/cpuinfo").open(encoding="utf-8", errors="replace") as cpuinfo:
+                for line in cpuinfo:
+                    key, _, value = line.partition(":")
+                    if key.strip() == "model name" and value.strip():
+                        return value.strip()
+        elif system == "Darwin":
+            model = subprocess.check_output(
+                ["sysctl", "-n", "machdep.cpu.brand_string"], text=True, stderr=subprocess.DEVNULL, timeout=2
+            ).strip()
+            if model:
+                return model
+        elif system == "Windows" and (model := platform.processor()):
+            return model
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        pass
+    return platform.machine()
+
+
+def _blas_versions() -> dict[str, str]:
+    """Only record library identities, never local build paths or compiler flags."""
+    try:
+        import numpy as np
+
+        config = np.show_config(mode="dicts")
+    except (ImportError, AttributeError, TypeError, OSError):
+        # NumPy 1.x only supports printing the configuration.
+        return {}
+    deps = config.get("Build Dependencies") if isinstance(config, dict) else None
+    result = {}
+    for key in ("blas", "lapack"):
+        lib = deps.get(key) if isinstance(deps, dict) else None
+        if isinstance(lib, dict) and lib.get("name") and lib.get("found") is not False:
+            result[key] = " ".join(str(lib[k]) for k in ("name", "version") if lib.get(k))
+    return result
+
+
 def environment_record(bundle: Bundle) -> dict[str, Any]:
     pk = {}
     for name in ("numpy", "gymnasium", "haud"):
@@ -177,9 +218,12 @@ def environment_record(bundle: Bundle) -> dict[str, Any]:
         except metadata.PackageNotFoundError:
             pass
     pk.update(import_providers(bundle))
-    return {"graith": __version__, "python": platform.python_version(),
-            "platform": f"{platform.system()} {platform.machine()}", "cpu": platform.processor() or platform.machine(),
+    record = {"graith": __version__, "python": platform.python_version(),
+            "platform": f"{platform.system()} {platform.machine()}", "cpu": _cpu_model(),
             "packages": dict(sorted(pk.items()))}
+    if blas := _blas_versions():
+        record["blas"] = blas
+    return record
 
 
 def make_receipt(bundle: Bundle, ev: dict[str, Any], rows: list[dict[str, Any]], command: str) -> dict[str, Any]:

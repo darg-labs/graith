@@ -61,6 +61,12 @@
         "python": {"type": "string"},
         "platform": {"type": "string"},
         "cpu": {"type": "string"},
+        "blas": {
+          "type": "object",
+          "properties": {"blas": {"type": "string"}, "lapack": {"type": "string"}},
+          "minProperties": 1,
+          "additionalProperties": false
+        },
         "packages": {"type": "object", "additionalProperties": {"type": "string"}}
       }
     },
